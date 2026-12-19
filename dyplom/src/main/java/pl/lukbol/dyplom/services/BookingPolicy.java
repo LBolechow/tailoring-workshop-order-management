@@ -10,7 +10,6 @@ import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.Date;
 
-/** Server-side business rules, shared by inserts and edits. Preview alone is not authoritative. */
 @Component
 public class BookingPolicy {
     public void validate(Date start, Date end) {

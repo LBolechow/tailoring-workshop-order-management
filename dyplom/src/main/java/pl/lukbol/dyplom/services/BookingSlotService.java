@@ -11,14 +11,6 @@ import pl.lukbol.dyplom.repositories.UserRepository;
 
 import java.util.Date;
 
-/**
- * Authoritative availability check for writes, not for calendar previews.
- *
- * The caller MUST be @Transactional. A pessimistic lock on the employee row
- * serializes insert/edit operations for that employee in PostgreSQL. The
- * overlap query runs AFTER acquiring the lock and before the transaction
- * commits. That makes concurrent requests for the same interval safe.
- */
 @Service
 @RequiredArgsConstructor
 public class BookingSlotService {
