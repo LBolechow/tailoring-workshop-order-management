@@ -14,20 +14,16 @@ import java.util.Date;
 import java.util.List;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
-    /** Prevents simultaneous edits/deletion of the same order. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT o FROM Order o WHERE o.id = :orderId")
     Optional<Order> findByIdForUpdate(@Param("orderId") Long orderId);
 
-    /** An overlap exists when start < existingEnd and end > existingStart. */
     @Query("SELECT CASE WHEN COUNT(o) > 0 THEN true ELSE false END " +
             "FROM Order o WHERE o.employee.id = :employeeId " +
             "AND o.startDate < :slotEnd AND o.endDate > :slotStart")
     boolean existsOverlappingSlot(@Param("employeeId") Long employeeId,
                                   @Param("slotStart") Date slotStart,
                                   @Param("slotEnd") Date slotEnd);
-
-    /** During an edit, do not consider the order's original slot a collision. */
     @Query("SELECT CASE WHEN COUNT(o) > 0 THEN true ELSE false END " +
             "FROM Order o WHERE o.employee.id = :employeeId " +
             "AND o.startDate < :slotEnd AND o.endDate > :slotStart " +
@@ -37,9 +33,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                                                  @Param("slotEnd") Date slotEnd,
                                                  @Param("excludedOrderId") Long excludedOrderId);
 
-    /** One compact query for all employees and all appointments in a bounded horizon.
-     *  Interval semantics are half-open: [startDate, endDate).
-     */
     @Query("SELECT new pl.lukbol.dyplom.DTOs.order.BookingInterval(" +
             "o.employee.id, o.startDate, o.endDate) " +
             "FROM Order o WHERE o.employee.id IN :employeeIds " +
@@ -63,7 +56,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByStartDateBetweenWithMaterials(
             @Param("startDate") Date startDate, @Param("endDate") Date endDate);
 
-    /** Overlap of half-open intervals [start, end), including identical intervals. */
     @Query("SELECT o FROM Order o WHERE o.employee.id = :employeeId " +
             "AND o.endDate > :slotStart AND o.startDate < :slotEnd")
     List<Order> findOverlappingOrdersForEmployee(

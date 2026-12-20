@@ -31,13 +31,11 @@ public class Order {
 
     private String phoneNumber;
 
-    /** Stable identity: employee names are display data and can change. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "employee_id", nullable = false)
     @JsonIgnore
     private User employee;
 
-    /** Keep the existing REST DTO field without storing a duplicate name. */
     @Transient
     public String getEmployeeName() {
         return employee == null ? null : employee.getName();
@@ -51,7 +49,6 @@ public class Order {
     @Column(name = "status")
     private OrderStatus orderStatus;
 
-    /** String facade retained for the REST API and existing callers. */
     @Transient
     public String getStatus() {
         return orderStatus == null ? null : orderStatus.label();
@@ -62,11 +59,8 @@ public class Order {
     }
 
     private int price;
-
-    /** Numeric persistence retains the old column and API for existing data. */
     private double duration;
 
-    /** Strongly typed duration for domain calculations, never for storage. */
     @Transient
     public java.time.Duration getDurationValue() {
         return java.time.Duration.ofMinutes(Math.round(duration * 60));

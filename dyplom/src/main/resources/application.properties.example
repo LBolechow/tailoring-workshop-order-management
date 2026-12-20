@@ -1,7 +1,7 @@
 server.port=8080
 
 # ==========================================================
-# BAZA DANYCH - odkomentuj JEDEN blok, drugi zostaw zakomentowany
+# BAZA DANYCH - H2 jako baza tymczasowa, PostgreSQL jako docelowa
 # ==========================================================
 
 # ---------- H2 (plik lokalny, nie wymaga instalacji) ----------

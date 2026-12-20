@@ -8,8 +8,6 @@ import pl.lukbol.dyplom.utilities.DateUtils;
 
 import java.util.*;
 import java.util.function.BiFunction;
-
-/** Pure scheduling search: no repositories, no writes, deterministic for a given clock input. */
 @Component
 public class SchedulingPlanner {
     public boolean isWorkingDay(Calendar calendar) {
@@ -17,10 +15,6 @@ public class SchedulingPlanner {
         return day != Calendar.SATURDAY && day != Calendar.SUNDAY;
     }
 
-    /**
-     * Finds the first available slot using half-hour boundaries during working hours.
-     * A busy slot is followed by another candidate on the same day, not the next day.
-     */
     public AvailabilityDTO findNextAvailableSlot(
             Date startDate,
             double durationHours,

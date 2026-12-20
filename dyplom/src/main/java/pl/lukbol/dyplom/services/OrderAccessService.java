@@ -15,7 +15,6 @@ import pl.lukbol.dyplom.utilities.AuthenticationUtils;
 
 import java.util.Objects;
 
-/** Object-level authorization for the employee/admin order endpoints. */
 @Service
 @RequiredArgsConstructor
 public class OrderAccessService {
@@ -60,8 +59,6 @@ public class OrderAccessService {
         }
         assertEmployeeOrAdmin(auth, material.getOrder().getEmployee());
     }
-
-    /** An employee can manage own bookings, not assign work to another employee. */
     @Transactional(readOnly = true)
     public void assertCanAssignEmployee(String employeeName, Authentication auth,
                                         pl.lukbol.dyplom.utilities.OrderUtils orderUtils) {

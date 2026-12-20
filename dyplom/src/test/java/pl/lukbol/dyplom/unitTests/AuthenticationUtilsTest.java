@@ -23,11 +23,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.when;
 
-/**
- * checkmail() rozpoznaje cztery rozne typy principala, bo aplikacja obsluguje
- * logowanie lokalne (JWT) i przez Google (OAuth2/OIDC). Kazda sciezka
- * przechowuje email w innym miejscu.
- */
 @ExtendWith(MockitoExtension.class)
 class AuthenticationUtilsTest {
 

@@ -15,7 +15,6 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
-    /** Serializes scheduling writes for the same employee inside a transaction. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT u FROM User u WHERE u.id = :employeeId")
     Optional<User> findByIdForScheduling(@Param("employeeId") Long employeeId);

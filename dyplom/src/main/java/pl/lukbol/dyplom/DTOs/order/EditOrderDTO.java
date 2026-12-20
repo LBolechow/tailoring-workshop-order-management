@@ -34,7 +34,6 @@ public record EditOrderDTO(
         @DecimalMax(value = "8.0", message = Messages.ORDER_DURATION_MAX)
         double hours,
 
-        // Format and time zone are validated by DateUtils and BookingPolicy, not duplicated here.
         @NotBlank(message = Messages.ORDER_START_REQUIRED)
         @Size(max = 40, message = Messages.VALIDATION_ORDER_DATE_TOO_LONG)
         String startDate,
@@ -54,8 +53,6 @@ public record EditOrderDTO(
         @Pattern(regexp = Messages.ORDER_STATUS_IN_PROGRESS + "|" + Messages.ORDER_STATUS_COMPLETED + "|" + Messages.ORDER_STATUS_CANCELLED,
                 message = Messages.VALIDATION_ORDER_STATUS_INVALID)
         String status,
-
-        // An order may legitimately require zero materials.
         @NotNull(message = Messages.ORDER_ITEMS_REQUIRED)
         @Size(max = 100, message = Messages.VALIDATION_ORDER_ITEMS_TOO_MANY)
         List<@NotBlank(message = Messages.VALIDATION_ORDER_ITEM_REQUIRED)

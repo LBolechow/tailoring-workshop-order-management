@@ -44,14 +44,6 @@ public class OrderUtils {
     private static final List<String> SCHEDULABLE_ROLES = List.of(
             UserRole.EMPLOYEE.authority(), UserRole.ADMIN.authority());
 
-    /**
-     * Build a read-only snapshot for a complete 30-day slot search.
-     * Instead of fetching employees and their orders for every 30-minute
-     * candidate, load eligible employees once and their intervals once.
-     *
-     * This is only a preview. Writes must still use BookingSlotService's
-     * transactional lock-and-recheck to prevent stale preview races.
-     */
     public BiFunction<Calendar, Calendar, List<User>> prepareAvailabilityLookup(
             Date requestedStart, Long onlyEmployeeId, Long excludedEmployeeId) {
         if (requestedStart == null) {
@@ -61,15 +53,11 @@ public class OrderUtils {
         Date from = requestedStart.after(now) ? requestedStart : now;
         Calendar horizonEnd = Calendar.getInstance(TimeZone.getTimeZone(WARSAW_ZONE));
         horizonEnd.setTime(from);
-        // findNextAvailableSlot inspects at most 30 days; leave a margin for
-        // rounding and weekends, including a DST boundary in Warsaw.
         horizonEnd.add(Calendar.DAY_OF_MONTH, 32);
         AvailabilitySnapshot snapshot = loadAvailabilitySnapshot(
                 from, horizonEnd.getTime(), onlyEmployeeId, excludedEmployeeId);
         return (start, end) -> snapshot.available(start.getTime(), end.getTime());
     }
-
-    /** Single-slot compatibility API; only two DB queries, not N+1. */
     public List<User> findAvailableUsersWithEndDateTime(Date taskStartDateTime, Date taskEndDateTime, int durationMinutes) {
         validateDates(taskStartDateTime, taskEndDateTime);
         return loadAvailabilitySnapshot(taskStartDateTime, taskEndDateTime, null, null)
@@ -125,8 +113,6 @@ public class OrderUtils {
         }
 
         private boolean isFree(Long employeeId, Date start, Date end) {
-            // Sorted by start time; intervals beginning after the candidate ends
-            // cannot collide, so there is no need to inspect the rest.
             for (BookingInterval slot : byEmployee.getOrDefault(employeeId, List.of())) {
                 if (!slot.startDate().before(end)) {
                     break;

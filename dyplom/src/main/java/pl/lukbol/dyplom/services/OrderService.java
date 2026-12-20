@@ -51,8 +51,6 @@ public class OrderService {
         Date startDate = dates.start();
         Date endDate = dates.end();
         bookingPolicy.validateDuration(startDate, endDate, request.hours());
-
-        // The availability preview is advisory; check again under a DB row lock.
         bookingSlotService.lockAndCheckSlot(user.getId(), startDate, endDate, null);
 
         Order newOrder = new Order(
@@ -124,8 +122,6 @@ public class OrderService {
         Order order = orderRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ApplicationException.OrderNotFoundException(Messages.ORDER_NOT_FOUND));
 
-        // Lock the destination employee, then validate the NEW interval,
-        // excluding only this order's current booking.
         User selectedEmployee = orderUtils.findUserByName(request.selectedUser());
         DateRange range = DateUtils.parseOrderRange(request.startDate(), request.endDate());
         bookingPolicy.validateDuration(range.start(), range.end(), request.hours());

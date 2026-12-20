@@ -82,13 +82,6 @@ class OrderUtilsTest {
         );
         order.setId(1L);
     }
-
-    /**
-     * Zwraca najbliższy przyszły dzień o podanym dniu tygodnia i godzinie.
-     * Daty muszą być w przyszłości, bo findNextAvailableSlot nie proponuje
-     * terminów wstecz. Wyliczanie względem "teraz" zamiast hardkodowania
-     * sprawia też, że test nie zestarzeje się z upływem czasu.
-     */
     private Calendar futureDayAt(int dayOfWeek, int hour, int minute) {
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.DAY_OF_MONTH, 7);
@@ -106,37 +99,33 @@ class OrderUtilsTest {
         return new SimpleDateFormat(DATE_ONLY).format(cal.getTime());
     }
 
-    // isWorkingDay
-
     @Test
     void isWorkingDay_shouldReturnTrue_forMonday() {
         Calendar monday = Calendar.getInstance();
-        monday.set(2024, Calendar.JANUARY, 15); // poniedziałek
+        monday.set(2024, Calendar.JANUARY, 15);
         assertThat(orderUtils.isWorkingDay(monday)).isTrue();
     }
 
     @Test
     void isWorkingDay_shouldReturnTrue_forFriday() {
         Calendar friday = Calendar.getInstance();
-        friday.set(2024, Calendar.JANUARY, 19); // piątek
+        friday.set(2024, Calendar.JANUARY, 19);
         assertThat(orderUtils.isWorkingDay(friday)).isTrue();
     }
 
     @Test
     void isWorkingDay_shouldReturnFalse_forSaturday() {
         Calendar saturday = Calendar.getInstance();
-        saturday.set(2024, Calendar.JANUARY, 20); // sobota
+        saturday.set(2024, Calendar.JANUARY, 20);
         assertThat(orderUtils.isWorkingDay(saturday)).isFalse();
     }
 
     @Test
     void isWorkingDay_shouldReturnFalse_forSunday() {
         Calendar sunday = Calendar.getInstance();
-        sunday.set(2024, Calendar.JANUARY, 21); // niedziela
+        sunday.set(2024, Calendar.JANUARY, 21);
         assertThat(orderUtils.isWorkingDay(sunday)).isFalse();
     }
-
-    // filterInProgressOrders
 
     @Test
     void filterInProgressOrders_shouldReturnOnlyInProgressOrders() {
@@ -161,8 +150,6 @@ class OrderUtilsTest {
 
         assertThat(result).isEmpty();
     }
-
-    // findUserByName
 
     @Test
     void findUserByName_shouldReturnExactCaseInsensitiveMatch() {
@@ -192,8 +179,6 @@ class OrderUtilsTest {
                 .isInstanceOf(ApplicationException.AmbiguousEmployeeException.class);
     }
 
-    // createMaterialsForOrder
-
     @Test
     void createMaterialsForOrder_shouldCreateMaterialForEachItem() {
         List<String> items = List.of("Materiał A", "Materiał B", "Materiał C");
@@ -216,8 +201,6 @@ class OrderUtilsTest {
         assertThat(result).isEmpty();
     }
 
-    // updateOrderMaterials
-
     @Test
     void updateOrderMaterials_shouldDeleteOldAndSetNewMaterials() {
         List<String> newItems = List.of("Nowy materiał");
@@ -229,8 +212,6 @@ class OrderUtilsTest {
         assertThat(order.getMaterials().get(0).getItem()).isEqualTo("Nowy materiał");
     }
 
-    // addNotificationAboutNewOrder
-
     @Test
     void addNotificationAboutNewOrder_shouldAddNotificationAndSaveUser() {
         orderUtils.addNotificationAboutNewOrder(employeeUser);
@@ -240,8 +221,6 @@ class OrderUtilsTest {
         assertThat(employeeUser.getNotifications().get(0).getCreator()).isEqualTo("System");
         verify(userRepository).save(employeeUser);
     }
-
-    // toOrderDTO
 
     @Test
     void toOrderDTO_shouldMapAllFieldsCorrectly() {
@@ -259,8 +238,6 @@ class OrderUtilsTest {
         assertThat(result.items().get(0).item()).isEqualTo("Materiał testowy");
     }
 
-    // buildOrderDetailsDTO
-
     @Test
     void buildOrderDetailsDTO_shouldMapAllFieldsCorrectly() {
         OrderDetailsDTO result = orderUtils.buildOrderDetailsDTO(order);
@@ -275,8 +252,6 @@ class OrderUtilsTest {
         assertThat(result.idCode()).isEqualTo("CODE-123");
         assertThat(result.materials()).hasSize(1);
     }
-
-    // isAdmin
 
     @Test
     void isAdmin_shouldReturnTrue_whenUserHasAdminRole() {
@@ -294,8 +269,6 @@ class OrderUtilsTest {
         assertThat(orderUtils.isAdmin(authentication)).isFalse();
     }
 
-    // convertToDateRange
-
     @Test
     void convertToDateRange_shouldReturnDateRangeWithStartOfDayAndEndOfDay() {
         LocalDate from = LocalDate.of(2024, 1, 15);
@@ -307,8 +280,6 @@ class OrderUtilsTest {
         assertThat(result.end()).isNotNull();
         assertThat(result.start()).isBefore(result.end());
     }
-
-    // findAvailableUsersWithEndDateTime
 
     @Test
     void findAvailableUsersWithEndDateTime_shouldThrowIllegalArgumentException_whenStartDateIsNull() {
@@ -370,8 +341,6 @@ class OrderUtilsTest {
         assertThat(result).isEmpty();
         verify(orderRepository, never()).findBookedIntervalsForEmployees(anyList(), any(), any());
     }
-
-    // findNextAvailableSlot
 
     @Test
     void findNextAvailableSlot_shouldReturnAvailableSlot_whenUserIsAvailable() {
@@ -521,8 +490,6 @@ class OrderUtilsTest {
                 .isGreaterThanOrEqualTo(new SimpleDateFormat(DATE_ONLY).format(new Date()));
     }
 
-    // findOrdersForAdmin / findOrdersForUser
-
     @Test
     void findOrdersForAdmin_shouldCallFindByEndDateBetween() {
         DateRange dateRange = new DateRange(new Date(1000), new Date(9000));
@@ -570,7 +537,6 @@ class OrderUtilsTest {
         Order adjacent = new Order();
         adjacent.setStartDate(new Date(1000));
         adjacent.setEndDate(start);
-        // Also verify interval logic directly, independently of repository filtering.
         when(userRepository.findUsersByRole_NameIn(anyCollection())).thenReturn(List.of(employeeUser));
         when(orderRepository.findBookedIntervalsForEmployees(
                 List.of(1L), start, end)).thenReturn(List.of(

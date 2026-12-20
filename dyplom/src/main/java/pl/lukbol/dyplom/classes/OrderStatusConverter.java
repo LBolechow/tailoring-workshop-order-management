@@ -4,7 +4,7 @@ import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import pl.lukbol.dyplom.common.OrderStatus;
 
-/** Keeps the original database values: 'W trakcie', 'Zakończone', 'Anulowane'. */
+/** Store order statuses using their Polish names 'W trakcie', 'Zakończone', 'Anulowane'. */
 @Converter
 public class OrderStatusConverter implements AttributeConverter<OrderStatus, String> {
     @Override public String convertToDatabaseColumn(OrderStatus status) {

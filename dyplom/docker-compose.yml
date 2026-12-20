@@ -1,6 +1,3 @@
-# Lokalna baza PostgreSQL dla backendu Spring Boot.
-# Uruchomienie: docker compose up -d
-# Zatrzymanie: docker compose down  (dane pozostaja na wolumenie)
 services:
   postgres:
     image: postgres:17-alpine

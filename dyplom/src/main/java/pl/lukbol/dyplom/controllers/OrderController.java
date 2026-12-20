@@ -142,7 +142,6 @@ public class OrderController {
 
     @GetMapping("/order/checkOrder/{idCode}")
     public ResponseEntity<PublicOrderTrackingDTO> getOrderForClient(@PathVariable String idCode) {
-        // Tracking code is a bearer secret: never return client contact details or the code.
         Order order = orderRepository.findByIdCode(idCode);
         if (order == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(new PublicOrderTrackingDTO(

@@ -22,8 +22,6 @@ public class BookingSlotService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void lockAndCheckSlot(Long employeeId, Date start, Date end, Long excludedOrderId) {
         bookingPolicy.validate(start, end);
-
-        // PostgreSQL holds this row lock until the surrounding transaction ends.
         userRepository.findByIdForScheduling(employeeId)
                 .orElseThrow(() -> new ApplicationException.UserNotFoundException(
                         Messages.EMPLOYEE_NOT_FOUND + employeeId + ")"));

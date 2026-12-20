@@ -104,15 +104,10 @@ public final class Messages {
     public static final String LOGIN_SUCCESS = "Login successful.";
     public static final String LOGOUT_SUCCESS = "Logout successful.";
 
-
-    // E-mail
-    public static final String RESET_PASSWORD_EMAIL_SUBJECT = "Resetowanie hasła";
-    public static final String RESET_PASSWORD_EMAIL_BODY = "Twoje nowe hasło to: ";
-
     // OrderUtils
     public static final String SLOT_AVAILABLE = "Termin dostępny.";
     public static final String NO_AVAILABLE_EMPLOYEES = "Brak dostępnych pracowników w ramach dni roboczych.";
-    public static final String INVALID_DATE_FORMAT = "Invalid date format: ";
+
     public static final String USER_NOT_FOUND_BY_NAME = "User not found by name: ";
     public static final String NULL_DATE_EXCEPTION = "taskStartDateTime and taskEndDateTime cannot be null.";
     public static final String ORDER_STATUS_IN_PROGRESS = "W trakcie";
@@ -138,7 +133,6 @@ public final class Messages {
     public static final String INVALID_OAUTH2_CODE = "Invalid or expired authorization code";
     public static final String INVALID_RESET_TOKEN = "Invalid or expired password reset token";
     public static final String INVALID_DURATION = "Duration must be greater than zero";
-    public static final String MISSING_DATE = "Start and end dates are required.";
     public static final String SYSTEM_NOTIFICATION_CREATOR = "System";
 }
 

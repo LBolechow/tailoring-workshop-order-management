@@ -23,16 +23,10 @@ public final class DateUtils {
     private DateUtils() {
     }
 
-    // Legacy helper retained for other callers and existing tests.
     public static Date parseDate(String dateString, String pattern) throws ParseException {
         SimpleDateFormat dateFormat = new SimpleDateFormat(pattern);
         return dateFormat.parse(dateString);
     }
-
-    /**
-     * Order API accepts a Warsaw-local ISO datetime, e.g. 2026-11-02T09:30:00.
-     * Date-only values remain supported for older callers, mapped to midnight.
-     */
     public static Date parseOrderDateTime(String value) {
         if (value == null || value.isBlank()) {
             throw new ApplicationException.InvalidDateException(Messages.EMPTY_ORDER_DATE);
@@ -57,8 +51,6 @@ public final class DateUtils {
         }
         return new DateRange(start, end);
     }
-
-    /** Search accepts either ISO local dates or ISO local datetimes in Warsaw. */
     public static DateRange parseSearchRange(String start, String end) {
         if (start == null || end == null) {
             java.time.LocalDate today = java.time.LocalDate.now(WARSAW_ZONE);
@@ -84,8 +76,6 @@ public final class DateUtils {
     public static String formatOrderDateTime(Date value) {
         return OUTPUT_DATE_TIME.format(LocalDateTime.ofInstant(value.toInstant(), WARSAW_ZONE));
     }
-
-    /** Calendar previews use the same Warsaw zone as persisted orders. */
     public static String formatDateTime(Calendar calendar) {
         return formatOrderDateTime(calendar.getTime());
     }
