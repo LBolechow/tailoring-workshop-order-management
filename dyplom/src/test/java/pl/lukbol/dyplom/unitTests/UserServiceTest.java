@@ -88,8 +88,6 @@ class UserServiceTest {
         user.setNotifications(new ArrayList<>());
     }
 
-    // addUser
-
     @Test
     void addUser_shouldCreateUserAndReturnSuccessMessage() {
         AddUserDTO dto = new AddUserDTO("Jan Kowalski", "jan@test.pl", "haslo", "ROLE_CLIENT");
@@ -115,8 +113,6 @@ class UserServiceTest {
 
         verify(userRepository, never()).save(any());
     }
-
-    // registerUser
 
     @Test
     void registerUser_shouldCreateClientUserAndReturnSuccessMessage() {
@@ -145,8 +141,6 @@ class UserServiceTest {
         verify(userRepository, never()).save(any());
     }
 
-    // getUserByEmail
-
     @Test
     void getUserByEmail_shouldReturnUserDTO() {
         when(authentication.getPrincipal()).thenReturn(userDetails);
@@ -170,8 +164,6 @@ class UserServiceTest {
                 .isInstanceOf(UsernameNotFoundException.class)
                 .hasMessage(Messages.USER_NOT_FOUND_BY_EMAIL);
     }
-
-    // changeProfile
 
     @Test
     void changeProfile_shouldUpdateUserAndReturnSuccessMessage() {
@@ -200,8 +192,6 @@ class UserServiceTest {
 
         verify(userRepository, never()).save(any());
     }
-
-    // deleteUser
 
     @Test
     void deleteUser_shouldDeleteUserAndReturnSuccessMessage() {
@@ -238,8 +228,6 @@ class UserServiceTest {
 
         verify(userRepository, never()).delete(any());
     }
-
-    // updateUser
 
     @Test
     void updateUser_shouldUpdateUserAndReturnSuccessMessage() {
@@ -281,8 +269,6 @@ class UserServiceTest {
         verify(userRepository, never()).save(any());
     }
 
-    // searchUsers
-
     @Test
     void searchUsers_shouldReturnUsers_whenSearchByName() {
         when(userRepository.findByNameContainingIgnoreCase("Jan")).thenReturn(List.of(user));
@@ -311,8 +297,6 @@ class UserServiceTest {
         verifyNoInteractions(userRepository);
     }
 
-    // getEmployeeNames
-
     @Test
     void getEmployeeNames_shouldReturnDistinctNames() {
         User employee1 = new User("Anna Nowak", "anna@test.pl", "haslo", true);
@@ -327,8 +311,6 @@ class UserServiceTest {
         assertThat(result).hasSize(2);
         assertThat(result).containsExactlyInAnyOrder("Anna Nowak", "Admin");
     }
-
-    // Password recovery: requesting a reset must NOT change the password.
 
     @Test
     void forgotPassword_shouldStoreHashedTokenAndSendEmailWithoutChangingPassword() {

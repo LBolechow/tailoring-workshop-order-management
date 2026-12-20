@@ -50,8 +50,6 @@ class UserUtilsTest {
         user.setId(1L);
         user.setNotifications(new ArrayList<>());
     }
-
-    // Password reset messages must contain a token, not a generated password.
     @Test
     void sendPasswordResetEmail_shouldSendOneTimeToken() {
         userUtils.sendPasswordResetEmail("jan@test.pl", "example-token");
@@ -63,8 +61,6 @@ class UserUtilsTest {
         assertThat(sent.getSubject()).isEqualTo("Password reset request");
         assertThat(sent.getText()).contains("example-token", "15 minutes");
     }
-
-    // createUser
 
     @Test
     void createUser_shouldEncodePasswordAndReturnDisabledUser() {
@@ -88,8 +84,6 @@ class UserUtilsTest {
         verify(passwordEncoder).encode("jawneHaslo");
     }
 
-    // addWelcomeNotification
-
     @Test
     void addWelcomeNotification_shouldAppendNotificationFromSystem() {
         userUtils.addWelcomeNotification(user);
@@ -109,8 +103,6 @@ class UserUtilsTest {
         assertThat(user.getNotifications()).hasSize(2);
     }
 
-    // emailExists
-
     @Test
     void emailExists_shouldReturnTrue_whenUserFound() {
         when(userRepository.findByEmail("jan@test.pl")).thenReturn(user);
@@ -124,9 +116,6 @@ class UserUtilsTest {
 
         assertThat(userUtils.emailExists("brak@test.pl")).isFalse();
     }
-
-    // removeClientFromConversations
-
     @Test
     void removeClientFromConversations_shouldDetachAndDeleteOnlyMatchingConversations() {
         Conversation clientConversation = new Conversation();
@@ -161,8 +150,6 @@ class UserUtilsTest {
 
         verify(conversationRepository, never()).delete(any());
     }
-
-    // removeUserFromConversations
 
     @Test
     void removeUserFromConversations_shouldRemoveUserFromParticipantsAndSave() {

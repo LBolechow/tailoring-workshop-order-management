@@ -83,8 +83,6 @@ class ChatServiceTest {
         message.setId(100L);
     }
 
-    // sendMessageToConversation
-
     @Test
     void sendMessageToConversation_shouldSaveMessageAndReturnDTO() {
         when(conversationRepository.findById(10L)).thenReturn(Optional.of(conversation));
@@ -109,8 +107,6 @@ class ChatServiceTest {
 
         verify(messageService, never()).sendMessage(any());
     }
-
-    // sendMessageToEmployees
 
     @Test
     void sendMessageToEmployees_shouldResetSeenStatusAndUnhideConversation() {
@@ -157,8 +153,6 @@ class ChatServiceTest {
                 .hasMessage(Messages.USER_NOT_FOUND_BY_EMAIL);
     }
 
-    // getClientConversation
-
     @Test
     void getClientConversation_shouldReturnMessages() {
         when(userRepository.findByEmail("jan@test.pl")).thenReturn(client);
@@ -189,8 +183,6 @@ class ChatServiceTest {
         assertThat(chatService.getClientConversation("jan@test.pl")).isEmpty();
     }
 
-    // getAllEmployeeConversationMessages
-
     @Test
     void getAllEmployeeConversationMessages_shouldFlattenMessagesFromAllConversations() {
         Conversation second = new Conversation();
@@ -208,8 +200,6 @@ class ChatServiceTest {
         assertThat(result).extracting(MessageDTO::content)
                 .containsExactly("Treść wiadomości", "Druga wiadomość");
     }
-
-    // getLatestMessageForConversation
 
     @Test
     void getLatestMessageForConversation_shouldReturnLatest() {
@@ -231,8 +221,6 @@ class ChatServiceTest {
                 .hasMessage(Messages.LAST_MESSAGE_NOT_FOUND);
     }
 
-    // getAllConversations
-
     @Test
     void getAllConversations_shouldMapToDTOsWithoutExposingEntities() {
         when(conversationRepository.findAll()).thenReturn(List.of(conversation));
@@ -248,8 +236,6 @@ class ChatServiceTest {
         assertThat(dto.participants().get(0).name()).isEqualTo("Anna Nowak");
         assertThat(dto.client().email()).isEqualTo("jan@test.pl");
     }
-
-    // createConversation
 
     @Test
     void createConversation_shouldSaveConversationWithParticipants() {
@@ -308,8 +294,6 @@ class ChatServiceTest {
                 .isInstanceOf(ApplicationException.ParticipantsListIsEmptyException.class);
     }
 
-    // markConversationAsRead / clearSeenByUserIds / checkIfConversationRead
-
     @Test
     void markConversationAsRead_shouldAddUserIdToSeenSet() {
         when(userRepository.findByEmail("anna@test.pl")).thenReturn(employee);
@@ -350,8 +334,6 @@ class ChatServiceTest {
         assertThat(chatService.checkIfConversationRead("anna@test.pl", 10L)).isFalse();
     }
 
-    // getConversationParticipants
-
     @Test
     void getConversationParticipants_shouldReturnParticipantsAsDTOs() {
         when(conversationRepository.findById(10L)).thenReturn(Optional.of(conversation));
@@ -383,8 +365,6 @@ class ChatServiceTest {
         assertThat(chatService.getConversationParticipants(10L)).isEmpty();
     }
 
-    // getParticipantsBySeen
-
     @Test
     void getParticipantsBySeen_shouldReturnOnlyUsersWhoSawConversation() {
         User second = new User("Piotr Kowalski", "piotr@test.pl", "haslo", true);
@@ -400,8 +380,6 @@ class ChatServiceTest {
         assertThat(result).hasSize(1);
         assertThat(result.get(0).name()).isEqualTo("Piotr Kowalski");
     }
-
-    // hideConversation
 
     @Test
     void hideConversation_shouldHide_whenCurrentlyVisible() {

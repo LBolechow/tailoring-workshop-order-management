@@ -41,8 +41,6 @@ class PriceServiceTest {
         priceRequestDTO = new PriceRequestDTO("Szycie spodni", "50");
     }
 
-    // getAllPrices
-
     @Test
     void getAllPrices_shouldMapEntitiesToDTOs() {
         when(priceRepository.findAll()).thenReturn(List.of(price));
@@ -62,8 +60,6 @@ class PriceServiceTest {
         assertThat(priceService.getAllPrices()).isEmpty();
     }
 
-    // addPrice
-
     @Test
     void addPrice_shouldSavePriceAndReturnSuccessMessage() {
         ApiResponseDTO result = priceService.addPrice(priceRequestDTO);
@@ -81,8 +77,6 @@ class PriceServiceTest {
                         saved.getPrice().equals("50")
         ));
     }
-
-    // deletePrice
 
     @Test
     void deletePrice_shouldDeletePriceAndReturnSuccessMessage() {
@@ -104,8 +98,6 @@ class PriceServiceTest {
 
         verify(priceRepository, never()).delete(any());
     }
-
-    // updatePrice
 
     @Test
     void updatePrice_shouldUpdatePriceAndReturnSuccessMessage() {

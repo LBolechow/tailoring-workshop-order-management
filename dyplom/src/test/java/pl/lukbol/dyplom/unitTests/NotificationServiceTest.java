@@ -61,8 +61,6 @@ class NotificationServiceTest {
         participant.setNotifications(new ArrayList<>());
     }
 
-    // removeAlerts
-
     @Test
     void removeAlerts_shouldClearNotificationsAndReturnSuccessMessage() {
         when(authentication.getPrincipal()).thenReturn(userDetails);
@@ -90,9 +88,6 @@ class NotificationServiceTest {
         verify(notificationRepository, never()).deleteAllByUserId(any());
         verify(userRepository, never()).save(any());
     }
-
-    // createNotification
-
     @Test
     void createNotification_shouldCreateNotificationForEachParticipant() {
         NotificationRequestDTO dto = new NotificationRequestDTO("Nowe zadanie!", List.of(2L));

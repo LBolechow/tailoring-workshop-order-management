@@ -93,16 +93,12 @@ class OrderServiceTest {
         order.setId(1L);
     }
 
-    // getCurrentDate
-
     @Test
     void getCurrentDate_shouldReturnCurrentDateInCorrectFormat() {
         CurrentDateDTO result = orderService.getCurrentDate();
 
         assertThat(result.currentDate()).matches("\\d{4}-\\d{2}-\\d{2}");
     }
-
-    // addOrder
 
     @Test
     void addOrder_shouldSaveOrderAndReturnSuccessMessage() {
@@ -136,8 +132,6 @@ class OrderServiceTest {
 
         verify(orderRepository, never()).save(any());
     }
-
-    // getUserOrders
 
     @Test
     void getUserOrders_shouldReturnSortedOrders() {
@@ -175,8 +169,6 @@ class OrderServiceTest {
                 .hasMessage(Messages.USER_NOT_FOUND_BY_EMAIL);
     }
 
-    // getOrderDetails
-
     @Test
     void getOrderDetails_shouldReturnOrderDetails() {
         OrderDetailsDTO expectedDTO = new OrderDetailsDTO(
@@ -200,8 +192,6 @@ class OrderServiceTest {
                 .isInstanceOf(ApplicationException.OrderNotFoundException.class)
                 .hasMessage(Messages.ORDER_NOT_FOUND);
     }
-
-    // editOrder
 
     @Test
     void editOrder_shouldUpdateOrderAndReturnSuccessMessage() {
@@ -238,8 +228,6 @@ class OrderServiceTest {
         verify(orderRepository, never()).save(any());
     }
 
-    // deleteOrder
-
     @Test
     void deleteOrder_shouldDeleteOrderWithMaterialsAndReturnSuccessMessage() {
         when(orderRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(order));
@@ -274,8 +262,6 @@ class OrderServiceTest {
         verify(orderRepository, never()).delete(any());
     }
 
-    // updateMaterialCheckedState
-
     @Test
     void updateMaterialCheckedState_shouldUpdateCheckedAndReturnSuccessMessage() {
         when(materialRepository.findById(1L)).thenReturn(Optional.of(material));
@@ -297,8 +283,6 @@ class OrderServiceTest {
 
         verify(materialRepository, never()).save(any());
     }
-
-    // getDailyOrders — admin vs pracownik
 
     @Test
     void getDailyOrders_shouldFetchAllOrders_whenAdmin() {
@@ -339,8 +323,6 @@ class OrderServiceTest {
         verify(orderUtils, never()).findOrdersForAdmin(any());
         assertThat(result).hasSize(1);
     }
-
-    // searchOrdersByStartDateBetweenWithMaterials
 
     @Test
     void searchOrders_shouldReturnFilteredOrders_whenAdmin() {

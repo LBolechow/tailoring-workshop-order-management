@@ -94,8 +94,6 @@ class JwtUtilTest {
                 .isInstanceOf(io.jsonwebtoken.ExpiredJwtException.class);
     }
 
-    // nagłówek Authorization
-
     @Test
     void extractJwtFromRequest_shouldReturnTokenWithoutBearerPrefix() {
         when(request.getHeader("Authorization")).thenReturn("Bearer abc.def.ghi");
@@ -116,8 +114,6 @@ class JwtUtilTest {
 
         assertThat(jwtUtil.extractJwtFromRequest(request)).isNull();
     }
-
-    // blacklista
 
     @Test
     void isTokenBlacklisted_shouldReturnTrue_whenTokenPresentInRepository() {
