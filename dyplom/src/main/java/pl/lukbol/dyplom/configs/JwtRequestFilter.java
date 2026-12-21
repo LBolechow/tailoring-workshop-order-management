@@ -1,5 +1,6 @@
 package pl.lukbol.dyplom.configs;
 
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -8,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 import pl.lukbol.dyplom.common.Messages;
@@ -42,18 +44,27 @@ public class JwtRequestFilter extends OncePerRequestFilter {
             return;
         }
 
-        String username = jwtUtil.extractUsername(jwt);
-
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = customUserDetailsService.loadUserByUsername(username);
-            if (jwtUtil.validateToken(jwt, userDetails.getUsername())) {
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            } else {
+        UserDetails userDetails;
+        try {
+            String username = jwtUtil.extractUsername(jwt);
+            if (username == null) {
                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED, Messages.TOKEN_INVALID_OR_EXPIRED);
                 return;
             }
+            userDetails = customUserDetailsService.loadUserByUsername(username);
+            if (!userDetails.isEnabled() || !jwtUtil.validateToken(jwt, userDetails.getUsername())) {
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, Messages.TOKEN_INVALID_OR_EXPIRED);
+                return;
+            }
+        } catch (JwtException | IllegalArgumentException | UsernameNotFoundException ex) {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, Messages.TOKEN_INVALID_OR_EXPIRED);
+            return;
+        }
+
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+            SecurityContextHolder.getContext().setAuthentication(authentication);
         }
 
         chain.doFilter(request, response);

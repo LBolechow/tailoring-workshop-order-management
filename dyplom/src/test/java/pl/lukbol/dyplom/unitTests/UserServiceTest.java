@@ -88,6 +88,7 @@ class UserServiceTest {
         user.setNotifications(new ArrayList<>());
     }
 
+
     @Test
     void addUser_shouldCreateUserAndReturnSuccessMessage() {
         AddUserDTO dto = new AddUserDTO("Jan Kowalski", "jan@test.pl", "haslo", "ROLE_CLIENT");
@@ -113,6 +114,7 @@ class UserServiceTest {
 
         verify(userRepository, never()).save(any());
     }
+
 
     @Test
     void registerUser_shouldCreateClientUserAndReturnSuccessMessage() {
@@ -141,6 +143,7 @@ class UserServiceTest {
         verify(userRepository, never()).save(any());
     }
 
+
     @Test
     void getUserByEmail_shouldReturnUserDTO() {
         when(authentication.getPrincipal()).thenReturn(userDetails);
@@ -165,8 +168,9 @@ class UserServiceTest {
                 .hasMessage(Messages.USER_NOT_FOUND_BY_EMAIL);
     }
 
+
     @Test
-    void changeProfile_shouldUpdateUserAndReturnSuccessMessage() {
+    void changeProfile_shouldUpdateUserWithoutActivatingAccount() {
         UpdateProfileRequestDTO dto = new UpdateProfileRequestDTO("Nowe Imie", "nowehaslo", "nowehaslo");
         when(authentication.getPrincipal()).thenReturn(userDetails);
         when(userDetails.getUsername()).thenReturn("jan@test.pl");
@@ -177,7 +181,7 @@ class UserServiceTest {
 
         assertThat(user.getName()).isEqualTo("Nowe Imie");
         assertThat(user.getPassword()).isEqualTo("encoded_nowehaslo");
-        assertThat(user.isEnabled()).isTrue();
+        assertThat(user.isEnabled()).isFalse();
         verify(userRepository).save(user);
         assertThat(result.message()).isEqualTo(Messages.PROFILE_UPDATED);
     }
@@ -192,6 +196,7 @@ class UserServiceTest {
 
         verify(userRepository, never()).save(any());
     }
+
 
     @Test
     void deleteUser_shouldDeleteUserAndReturnSuccessMessage() {
@@ -228,6 +233,7 @@ class UserServiceTest {
 
         verify(userRepository, never()).delete(any());
     }
+
 
     @Test
     void updateUser_shouldUpdateUserAndReturnSuccessMessage() {
@@ -269,6 +275,7 @@ class UserServiceTest {
         verify(userRepository, never()).save(any());
     }
 
+
     @Test
     void searchUsers_shouldReturnUsers_whenSearchByName() {
         when(userRepository.findByNameContainingIgnoreCase("Jan")).thenReturn(List.of(user));
@@ -297,6 +304,7 @@ class UserServiceTest {
         verifyNoInteractions(userRepository);
     }
 
+
     @Test
     void getEmployeeNames_shouldReturnDistinctNames() {
         User employee1 = new User("Anna Nowak", "anna@test.pl", "haslo", true);
@@ -311,6 +319,7 @@ class UserServiceTest {
         assertThat(result).hasSize(2);
         assertThat(result).containsExactlyInAnyOrder("Anna Nowak", "Admin");
     }
+
 
     @Test
     void forgotPassword_shouldStoreHashedTokenAndSendEmailWithoutChangingPassword() {

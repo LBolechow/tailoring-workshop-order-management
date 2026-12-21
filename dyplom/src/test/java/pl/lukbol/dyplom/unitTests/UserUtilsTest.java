@@ -50,6 +50,7 @@ class UserUtilsTest {
         user.setId(1L);
         user.setNotifications(new ArrayList<>());
     }
+
     @Test
     void sendPasswordResetEmail_shouldSendOneTimeToken() {
         userUtils.sendPasswordResetEmail("jan@test.pl", "example-token");
@@ -62,8 +63,9 @@ class UserUtilsTest {
         assertThat(sent.getText()).contains("example-token", "15 minutes");
     }
 
+
     @Test
-    void createUser_shouldEncodePasswordAndReturnDisabledUser() {
+    void createUser_shouldEncodePasswordAndReturnEnabledUser() {
         when(passwordEncoder.encode("jawneHaslo")).thenReturn("$2a$10$zakodowane");
 
         User created = userUtils.createUser("Anna Nowak", "anna@test.pl", "jawneHaslo");
@@ -71,7 +73,7 @@ class UserUtilsTest {
         assertThat(created.getName()).isEqualTo("Anna Nowak");
         assertThat(created.getEmail()).isEqualTo("anna@test.pl");
         assertThat(created.getPassword()).isEqualTo("$2a$10$zakodowane");
-        assertThat(created.isEnabled()).isFalse();
+        assertThat(created.isEnabled()).isTrue();
     }
 
     @Test
@@ -83,6 +85,7 @@ class UserUtilsTest {
         assertThat(created.getPassword()).isNotEqualTo("jawneHaslo");
         verify(passwordEncoder).encode("jawneHaslo");
     }
+
 
     @Test
     void addWelcomeNotification_shouldAppendNotificationFromSystem() {
@@ -103,6 +106,7 @@ class UserUtilsTest {
         assertThat(user.getNotifications()).hasSize(2);
     }
 
+
     @Test
     void emailExists_shouldReturnTrue_whenUserFound() {
         when(userRepository.findByEmail("jan@test.pl")).thenReturn(user);
@@ -116,6 +120,8 @@ class UserUtilsTest {
 
         assertThat(userUtils.emailExists("brak@test.pl")).isFalse();
     }
+
+
     @Test
     void removeClientFromConversations_shouldDetachAndDeleteOnlyMatchingConversations() {
         Conversation clientConversation = new Conversation();
@@ -150,6 +156,7 @@ class UserUtilsTest {
 
         verify(conversationRepository, never()).delete(any());
     }
+
 
     @Test
     void removeUserFromConversations_shouldRemoveUserFromParticipantsAndSave() {

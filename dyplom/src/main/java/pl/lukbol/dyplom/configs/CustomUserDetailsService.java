@@ -32,7 +32,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),
                 user.getPassword(),
-                true, true, true, true,
+                user.isEnabled(), true, true, true,
                 getAuthorities(user.getRole()));
     }
 

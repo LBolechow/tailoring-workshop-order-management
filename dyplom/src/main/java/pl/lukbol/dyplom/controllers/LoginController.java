@@ -9,6 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,7 +33,6 @@ public class LoginController {
     private final AuthenticationManager authenticationManager;
     private final JwtUtil jwtUtil;
     private final CustomUserDetailsService userDetailsService;
-
     private final OAuth2CodeService codeService;
 
     public record OAuth2ExchangeRequest(
@@ -53,17 +53,19 @@ public class LoginController {
 
         return ResponseEntity.ok(new AuthResponseDTO(token, Messages.LOGIN_SUCCESS));
     }
+
     @PostMapping("/oauth2/exchange")
-    public ResponseEntity<AuthResponseDTO> exchange(
-            @Valid @RequestBody OAuth2ExchangeRequest request) {
-
+    public ResponseEntity<AuthResponseDTO> exchange(@Valid @RequestBody OAuth2ExchangeRequest request) {
         String email = codeService.consumeCode(request.code());
-        String token = jwtUtil.generateToken(email);
+        UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+        if (!userDetails.isEnabled()) {
+            throw new DisabledException("User account is disabled");
+        }
 
-        return ResponseEntity.ok(
-                new AuthResponseDTO(token, Messages.LOGIN_SUCCESS)
-        );
+        String token = jwtUtil.generateToken(userDetails.getUsername());
+        return ResponseEntity.ok(new AuthResponseDTO(token, Messages.LOGIN_SUCCESS));
     }
+
     @PostMapping("/logout")
     public ResponseEntity<ApiResponseDTO> logout(HttpServletRequest request) {
         String token = jwtUtil.extractJwtFromRequest(request);

@@ -121,7 +121,6 @@ public class UserService {
         User user = userRepository.findByEmail(email);
         user.setPassword(passwordEncoder.encode(updateProfileRequestDTO.password()));
         user.setName(updateProfileRequestDTO.username());
-        user.setEnabled(true);
 
         userRepository.save(user);
         return new ApiResponseDTO(Messages.PROFILE_UPDATED);
@@ -134,7 +133,7 @@ public class UserService {
 
         if (orderRepository.existsByEmployee_Id(id)) {
             throw new ApplicationException.UserHasOrdersException(
-                    Messages.CANNOT_DELETE_EMPLOYEE_WITH_ORDERS);
+                    "Nie mozna usunac pracownika posiadajacego przypisane zamowienia");
         }
 
         messageRepository.deleteBySenderId(id);
@@ -219,7 +218,8 @@ public class UserService {
     @Transactional
     public ApiResponseDTO forgotPassword(String email) {
 
-        String responseMessage = Messages.RESET_MAIL_GENERIC;
+        String responseMessage =
+                "If the account exists, a reset email has been sent.";
 
         User user = userRepository.findByEmail(email);
 
@@ -269,7 +269,7 @@ public class UserService {
         resetTokenRepository.deleteByUser_Id(user.getId());
 
         return new ApiResponseDTO(
-                Messages.RESET_PASSWORD_SUCCESS
+                "Password has been reset successfully."
         );
     }
 

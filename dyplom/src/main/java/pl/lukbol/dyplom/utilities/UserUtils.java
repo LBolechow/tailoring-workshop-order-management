@@ -45,7 +45,7 @@ public class UserUtils {
 
 
     public User createUser(String name, String email, String password) {
-        return new User(name, email, passwordEncoder.encode(password), false);
+        return new User(name, email, passwordEncoder.encode(password), true);
     }
 
     public void addWelcomeNotification(User user) {
