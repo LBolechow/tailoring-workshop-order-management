@@ -4,7 +4,6 @@ import pl.lukbol.dyplom.exceptions.ApplicationException;
 
 import java.util.Arrays;
 
-/** Domain states; stored under their existing Polish labels to preserve rows. */
 public enum OrderStatus {
     IN_PROGRESS(Messages.ORDER_STATUS_IN_PROGRESS),
     COMPLETED(Messages.ORDER_STATUS_COMPLETED),

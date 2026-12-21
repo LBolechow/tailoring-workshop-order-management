@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.core.Authentication;
@@ -12,12 +13,14 @@ import pl.lukbol.dyplom.DTOs.date.DateRange;
 import pl.lukbol.dyplom.DTOs.order.*;
 import pl.lukbol.dyplom.DTOs.order.BookingInterval;
 import pl.lukbol.dyplom.classes.Material;
+import pl.lukbol.dyplom.classes.Notification;
 import pl.lukbol.dyplom.classes.Order;
 import pl.lukbol.dyplom.classes.Role;
 import pl.lukbol.dyplom.classes.User;
 import pl.lukbol.dyplom.common.Messages;
 import pl.lukbol.dyplom.exceptions.ApplicationException;
 import pl.lukbol.dyplom.repositories.MaterialRepository;
+import pl.lukbol.dyplom.repositories.NotificationRepository;
 import pl.lukbol.dyplom.repositories.OrderRepository;
 import pl.lukbol.dyplom.repositories.UserRepository;
 import pl.lukbol.dyplom.utilities.OrderUtils;
@@ -44,6 +47,9 @@ class OrderUtilsTest {
 
     @Mock
     private MaterialRepository materialRepository;
+
+    @Mock
+    private NotificationRepository notificationRepository;
 
     @Mock
     private Authentication authentication;
@@ -82,6 +88,8 @@ class OrderUtilsTest {
         );
         order.setId(1L);
     }
+
+    
     private Calendar futureDayAt(int dayOfWeek, int hour, int minute) {
         Calendar cal = Calendar.getInstance();
         cal.add(Calendar.DAY_OF_MONTH, 7);
@@ -213,13 +221,16 @@ class OrderUtilsTest {
     }
 
     @Test
-    void addNotificationAboutNewOrder_shouldAddNotificationAndSaveUser() {
+    void addNotificationAboutNewOrder_shouldSaveNotificationWithoutLoadingExistingOnes() {
         orderUtils.addNotificationAboutNewOrder(employeeUser);
 
-        assertThat(employeeUser.getNotifications()).hasSize(1);
-        assertThat(employeeUser.getNotifications().get(0).getDescription()).isEqualTo(Messages.NEW_ORDER_NOTIF);
-        assertThat(employeeUser.getNotifications().get(0).getCreator()).isEqualTo("System");
-        verify(userRepository).save(employeeUser);
+        ArgumentCaptor<Notification> captor = ArgumentCaptor.forClass(Notification.class);
+        verify(notificationRepository).save(captor.capture());
+        assertThat(captor.getValue().getUser()).isSameAs(employeeUser);
+        assertThat(captor.getValue().getDescription()).isEqualTo(Messages.NEW_ORDER_NOTIF);
+        assertThat(captor.getValue().getCreator()).isEqualTo("System");
+        assertThat(employeeUser.getNotifications()).isEmpty();
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test

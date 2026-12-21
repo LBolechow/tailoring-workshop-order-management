@@ -86,11 +86,7 @@ public class ChatService {
     public List<MessageDTO> getAllEmployeeConversationMessages(String userEmail) {
         User user = findUserByEmailOrThrow(userEmail);
 
-        List<Message> allMessages = conversationRepository.findByParticipants_Id(user.getId()).stream()
-                .flatMap(conversation -> messageRepository.findByConversation(conversation).stream())
-                .toList();
-
-        return toMessageDTOs(allMessages);
+        return toMessageDTOs(messageRepository.findAllForParticipantId(user.getId()));
     }
 
     public List<MessageDTO> getMessagesForConversation(
@@ -117,6 +113,7 @@ public class ChatService {
         );
     }
 
+    @Transactional
     public List<ConversationDTO> getAllConversations() {
         return conversationRepository.findAll().stream()
                 .map(this::toConversationDTO)
@@ -216,8 +213,6 @@ public class ChatService {
                 currentlyHidden ? Messages.CONVERSATION_RESTORED : Messages.CONVERSATION_HIDDEN
         );
     }
-
-    // --- helpers ---
 
     private Conversation createClientConversation(User client) {
         Conversation conversation = new Conversation();

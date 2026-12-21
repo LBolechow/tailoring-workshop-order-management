@@ -18,6 +18,7 @@ import pl.lukbol.dyplom.classes.Order;
 import pl.lukbol.dyplom.classes.User;
 import pl.lukbol.dyplom.exceptions.ApplicationException;
 import pl.lukbol.dyplom.repositories.MaterialRepository;
+import pl.lukbol.dyplom.repositories.NotificationRepository;
 import pl.lukbol.dyplom.repositories.OrderRepository;
 import pl.lukbol.dyplom.repositories.UserRepository;
 
@@ -36,6 +37,7 @@ public class OrderUtils {
     private final UserRepository userRepository;
     private final OrderRepository orderRepository;
     private final MaterialRepository materialRepository;
+    private final NotificationRepository notificationRepository;
 
     public boolean isWorkingDay(Calendar calendar) {
         return schedulingPlanner.isWorkingDay(calendar);
@@ -44,6 +46,7 @@ public class OrderUtils {
     private static final List<String> SCHEDULABLE_ROLES = List.of(
             UserRole.EMPLOYEE.authority(), UserRole.ADMIN.authority());
 
+    
     public BiFunction<Calendar, Calendar, List<User>> prepareAvailabilityLookup(
             Date requestedStart, Long onlyEmployeeId, Long excludedEmployeeId) {
         if (requestedStart == null) {
@@ -58,6 +61,8 @@ public class OrderUtils {
                 from, horizonEnd.getTime(), onlyEmployeeId, excludedEmployeeId);
         return (start, end) -> snapshot.available(start.getTime(), end.getTime());
     }
+
+    
     public List<User> findAvailableUsersWithEndDateTime(Date taskStartDateTime, Date taskEndDateTime, int durationMinutes) {
         validateDates(taskStartDateTime, taskEndDateTime);
         return loadAvailabilitySnapshot(taskStartDateTime, taskEndDateTime, null, null)
@@ -160,7 +165,6 @@ public class OrderUtils {
 
     public void updateOrderFields(Order order, EditOrderDTO request,
                                   User selectedEmployee, DateRange dates) {
-        // Reuse the employee and range validated by BookingSlotService.
         order.setEmployee(selectedEmployee);
         order.setDescription(request.description());
         order.setClientName(request.clientName());
@@ -176,10 +180,8 @@ public class OrderUtils {
     }
 
     public void addNotificationAboutNewOrder(User user) {
-        List<Notification> notifications = new ArrayList<>(user.getNotifications());
-        notifications.add(new Notification(Messages.NEW_ORDER_NOTIF, new Date(), user, Messages.SYSTEM_NOTIFICATION_CREATOR));
-        user.setNotifications(notifications);
-        userRepository.save(user);
+        notificationRepository.save(new Notification(
+                Messages.NEW_ORDER_NOTIF, new Date(), user, Messages.SYSTEM_NOTIFICATION_CREATOR));
     }
 
     public List<Material> createMaterialsForOrder(List<String> items, Order order) {

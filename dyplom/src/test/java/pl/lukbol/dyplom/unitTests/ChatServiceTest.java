@@ -190,15 +190,16 @@ class ChatServiceTest {
         Message otherMessage = new Message(employee, "Druga wiadomość", second, new Date());
 
         when(userRepository.findByEmail("anna@test.pl")).thenReturn(employee);
-        when(conversationRepository.findByParticipants_Id(2L)).thenReturn(List.of(conversation, second));
-        when(messageRepository.findByConversation(conversation)).thenReturn(List.of(message));
-        when(messageRepository.findByConversation(second)).thenReturn(List.of(otherMessage));
+        when(messageRepository.findAllForParticipantId(2L)).thenReturn(List.of(message, otherMessage));
 
         List<MessageDTO> result = chatService.getAllEmployeeConversationMessages("anna@test.pl");
 
         assertThat(result).hasSize(2);
         assertThat(result).extracting(MessageDTO::content)
                 .containsExactly("Treść wiadomości", "Druga wiadomość");
+        verify(messageRepository).findAllForParticipantId(2L);
+        verify(messageRepository, never()).findByConversation(any());
+        verifyNoInteractions(conversationRepository);
     }
 
     @Test

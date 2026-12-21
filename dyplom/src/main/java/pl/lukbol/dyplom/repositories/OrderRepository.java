@@ -14,16 +14,20 @@ import java.util.Date;
 import java.util.List;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
+    
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT o FROM Order o WHERE o.id = :orderId")
     Optional<Order> findByIdForUpdate(@Param("orderId") Long orderId);
 
+    
     @Query("SELECT CASE WHEN COUNT(o) > 0 THEN true ELSE false END " +
             "FROM Order o WHERE o.employee.id = :employeeId " +
             "AND o.startDate < :slotEnd AND o.endDate > :slotStart")
     boolean existsOverlappingSlot(@Param("employeeId") Long employeeId,
                                   @Param("slotStart") Date slotStart,
                                   @Param("slotEnd") Date slotEnd);
+
+    
     @Query("SELECT CASE WHEN COUNT(o) > 0 THEN true ELSE false END " +
             "FROM Order o WHERE o.employee.id = :employeeId " +
             "AND o.startDate < :slotEnd AND o.endDate > :slotStart " +
@@ -33,6 +37,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                                                  @Param("slotEnd") Date slotEnd,
                                                  @Param("excludedOrderId") Long excludedOrderId);
 
+    
     @Query("SELECT new pl.lukbol.dyplom.DTOs.order.BookingInterval(" +
             "o.employee.id, o.startDate, o.endDate) " +
             "FROM Order o WHERE o.employee.id IN :employeeIds " +
@@ -48,14 +53,16 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     List<Order> findByStartDateBetweenOrEndDateBetween(Date startDate, Date endDate, Date startDate1, Date endDate1);
 
-    @Query("SELECT o FROM Order o WHERE o.endDate BETWEEN :startDate AND :endDate")
+    @EntityGraph(attributePaths = {"employee", "materials"})
+    @Query("SELECT DISTINCT o FROM Order o WHERE o.endDate BETWEEN :startDate AND :endDate")
     List<Order> findByEndDateBetween(@Param("startDate") Date startDate, @Param("endDate") Date endDate);
 
-    @Query("SELECT o FROM Order o LEFT JOIN FETCH o.materials m " +
-            "WHERE o.startDate BETWEEN :startDate AND :endDate")
+    @Query("SELECT DISTINCT o FROM Order o LEFT JOIN FETCH o.materials " +
+            "JOIN FETCH o.employee WHERE o.startDate BETWEEN :startDate AND :endDate")
     List<Order> findByStartDateBetweenWithMaterials(
             @Param("startDate") Date startDate, @Param("endDate") Date endDate);
 
+    
     @Query("SELECT o FROM Order o WHERE o.employee.id = :employeeId " +
             "AND o.endDate > :slotStart AND o.startDate < :slotEnd")
     List<Order> findOverlappingOrdersForEmployee(
@@ -63,10 +70,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("slotStart") Date slotStart,
             @Param("slotEnd") Date slotEnd);
 
-    @Query("SELECT o FROM Order o WHERE o.clientEmail = :userEmail")
+    @EntityGraph(attributePaths = {"employee", "materials"})
+    @Query("SELECT DISTINCT o FROM Order o WHERE o.clientEmail = :userEmail")
     List<Order> findOrdersByUserEmail(@Param("userEmail") String userEmail);
 
-    @Query("SELECT o FROM Order o WHERE o.employee.id = :employeeId " +
+    @EntityGraph(attributePaths = {"employee", "materials"})
+    @Query("SELECT DISTINCT o FROM Order o WHERE o.employee.id = :employeeId " +
             "AND o.endDate BETWEEN :startDate AND :endDate")
     List<Order> findByEmployeeIdAndEndDateBetween(
             @Param("employeeId") Long employeeId,
@@ -75,6 +84,7 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     );
 
     @Query("SELECT DISTINCT o FROM Order o LEFT JOIN FETCH o.materials " +
+            "JOIN FETCH o.employee " +
             "WHERE o.employee.id = :employeeId AND o.startDate BETWEEN :startDate AND :endDate")
     List<Order> findByEmployeeIdAndStartDateBetweenWithMaterials(
             @Param("employeeId") Long employeeId,
@@ -88,6 +98,5 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @EntityGraph(attributePaths = {"employee", "materials"})
     Order findByIdCode(String idCode);
-
 
 }

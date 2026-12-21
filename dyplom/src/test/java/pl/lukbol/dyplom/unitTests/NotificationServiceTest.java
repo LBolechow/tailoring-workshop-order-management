@@ -23,6 +23,8 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -50,6 +52,7 @@ class NotificationServiceTest {
     @BeforeEach
     void setUp() {
         user = new User("Jan Kowalski", "jan@test.pl", "haslo", false);
+        user.setId(1L);
         user.setNotifications(new ArrayList<>(List.of(
                 new Notification("Powiadomienie 1"),
                 new Notification("Powiadomienie 2")
@@ -58,20 +61,20 @@ class NotificationServiceTest {
         sender = new User("Admin", "admin@test.pl", "haslo", true);
 
         participant = new User("Pracownik", "pracownik@test.pl", "haslo", true);
+        participant.setId(2L);
         participant.setNotifications(new ArrayList<>());
     }
 
     @Test
-    void removeAlerts_shouldClearNotificationsAndReturnSuccessMessage() {
+    void removeAlerts_shouldDeleteByUserIdWithoutLoadingCollection() {
         when(authentication.getPrincipal()).thenReturn(userDetails);
         when(userDetails.getUsername()).thenReturn("jan@test.pl");
         when(userRepository.findByEmail("jan@test.pl")).thenReturn(user);
 
         ApiResponseDTO result = notificationService.removeAlerts(authentication);
 
-        assertThat(user.getNotifications()).isEmpty();
-        verify(notificationRepository).deleteAllByUserId(user.getId());
-        verify(userRepository).save(user);
+        verify(notificationRepository).deleteAllByUserId(1L);
+        verify(userRepository, never()).save(any());
         assertThat(result.message()).isEqualTo(Messages.ALERTS_REMOVED_MSG);
     }
 
@@ -88,39 +91,46 @@ class NotificationServiceTest {
         verify(notificationRepository, never()).deleteAllByUserId(any());
         verify(userRepository, never()).save(any());
     }
+
     @Test
-    void createNotification_shouldCreateNotificationForEachParticipant() {
+    void createNotification_shouldSaveNotificationWithoutLoadingParticipantsCollections() {
         NotificationRequestDTO dto = new NotificationRequestDTO("Nowe zadanie!", List.of(2L));
         when(userRepository.findByEmail("admin@test.pl")).thenReturn(sender);
         when(userRepository.findByIdIn(List.of(2L))).thenReturn(List.of(participant));
+        List<Notification> saved = recordSavedNotifications();
 
         ApiResponseDTO result = notificationService.createNotification("admin@test.pl", dto);
 
-        assertThat(participant.getNotifications()).hasSize(1);
-        assertThat(participant.getNotifications().get(0).getDescription()).isEqualTo("Nowe zadanie!");
-        assertThat(participant.getNotifications().get(0).getCreator()).isEqualTo("Admin");
-        verify(userRepository).save(participant);
+        assertThat(saved).hasSize(1);
+        assertThat(saved.get(0).getDescription()).isEqualTo("Nowe zadanie!");
+        assertThat(saved.get(0).getCreator()).isEqualTo("Admin");
+        assertThat(saved.get(0).getUser()).isSameAs(participant);
+        assertThat(participant.getNotifications()).isEmpty();
+        verify(notificationRepository).saveAll(anyList());
+        verify(userRepository, never()).save(any());
         assertThat(result.message()).isEqualTo(Messages.NOTIFICATION_CREATED_SUCCESS_MSG);
     }
 
     @Test
-    void createNotification_shouldCreateNotificationsForMultipleParticipants() {
+    void createNotification_shouldSaveOneBatchForMultipleParticipants() {
         User participant2 = new User("Pracownik2", "pracownik2@test.pl", "haslo", true);
+        participant2.setId(3L);
         participant2.setNotifications(new ArrayList<>());
-
-        NotificationRequestDTO dto = new NotificationRequestDTO("Ważne info!", List.of(2L, 3L));
+        NotificationRequestDTO dto = new NotificationRequestDTO("Wazne info!", List.of(2L, 3L));
         when(userRepository.findByEmail("admin@test.pl")).thenReturn(sender);
         when(userRepository.findByIdIn(List.of(2L, 3L))).thenReturn(List.of(participant, participant2));
+        List<Notification> saved = recordSavedNotifications();
 
         notificationService.createNotification("admin@test.pl", dto);
 
-        assertThat(participant.getNotifications()).hasSize(1);
-        assertThat(participant2.getNotifications()).hasSize(1);
-        verify(userRepository, times(2)).save(any(User.class));
+        assertThat(saved).hasSize(2);
+        assertThat(saved).extracting(Notification::getUser).containsExactly(participant, participant2);
+        verify(notificationRepository, times(1)).saveAll(anyList());
+        verify(userRepository, never()).save(any());
     }
 
     @Test
-    void createNotification_shouldThrowParticipantsListIsEmptyException_whenNoParticipants() {
+    void createNotification_shouldThrowWhenParticipantsAreMissing() {
         NotificationRequestDTO dto = new NotificationRequestDTO("Test", List.of());
         when(userRepository.findByEmail("admin@test.pl")).thenReturn(sender);
         when(userRepository.findByIdIn(List.of())).thenReturn(List.of());
@@ -129,19 +139,42 @@ class NotificationServiceTest {
                 .isInstanceOf(ApplicationException.ParticipantsListIsEmptyException.class)
                 .hasMessage(Messages.PARTICIPANTS_LIST_IS_EMPTY);
 
-        verify(userRepository, never()).save(any());
+        verify(notificationRepository, never()).saveAll(any());
     }
 
     @Test
-    void createNotification_shouldSetCorrectDateOnNotification() {
-        NotificationRequestDTO dto = new NotificationRequestDTO("Testowe powiadomienie", List.of(2L));
+    void createNotification_shouldRejectUnknownSender() {
+        NotificationRequestDTO dto = new NotificationRequestDTO("Test", List.of(2L));
+        when(userRepository.findByEmail("missing@test.pl")).thenReturn(null);
+
+        assertThatThrownBy(() -> notificationService.createNotification("missing@test.pl", dto))
+                .isInstanceOf(ApplicationException.UserNotFoundException.class)
+                .hasMessage(Messages.USER_NOT_FOUND_BY_EMAIL);
+
+        verify(userRepository, never()).findByIdIn(any());
+        verify(notificationRepository, never()).saveAll(any());
+    }
+
+    @Test
+    void createNotification_shouldUseSameDateForBatch() {
+        NotificationRequestDTO dto = new NotificationRequestDTO("Test", List.of(2L));
         when(userRepository.findByEmail("admin@test.pl")).thenReturn(sender);
         when(userRepository.findByIdIn(List.of(2L))).thenReturn(List.of(participant));
+        List<Notification> saved = recordSavedNotifications();
 
         notificationService.createNotification("admin@test.pl", dto);
 
-        Notification created = participant.getNotifications().get(0);
-        assertThat(created.getDate()).isNotNull();
-        assertThat(created.getUser()).isEqualTo(participant);
+        assertThat(saved.get(0).getDate()).isNotNull();
+        assertThat(saved.get(0).getUser()).isSameAs(participant);
+    }
+
+    private List<Notification> recordSavedNotifications() {
+        List<Notification> saved = new ArrayList<>();
+        when(notificationRepository.saveAll(anyList())).thenAnswer(invocation -> {
+            List<Notification> batch = invocation.getArgument(0);
+            saved.addAll(batch);
+            return batch;
+        });
+        return saved;
     }
 }

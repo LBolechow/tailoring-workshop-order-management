@@ -23,37 +23,37 @@ import static pl.lukbol.dyplom.utilities.AuthenticationUtils.checkmail;
 public class NotificationService {
 
     private final UserRepository userRepository;
-
     private final NotificationRepository notificationRepository;
 
     @Transactional
-    public ApiResponseDTO removeAlerts(Authentication authentication){
+    public ApiResponseDTO removeAlerts(Authentication authentication) {
         User user = userRepository.findByEmail(checkmail(authentication.getPrincipal()));
         if (user == null) {
-           throw new ApplicationException.UserNotFoundException(Messages.USER_NOT_FOUND_BY_EMAIL);
+            throw new ApplicationException.UserNotFoundException(Messages.USER_NOT_FOUND_BY_EMAIL);
         }
-        user.getNotifications().clear();
         notificationRepository.deleteAllByUserId(user.getId());
-        userRepository.save(user);
         return new ApiResponseDTO(Messages.ALERTS_REMOVED_MSG);
     }
 
     @Transactional
-    public ApiResponseDTO createNotification(String userEmail, NotificationRequestDTO notificationRequestDTO) {
+    public ApiResponseDTO createNotification(String userEmail, NotificationRequestDTO request) {
         User sender = userRepository.findByEmail(userEmail);
-        List<User> participants = userRepository.findByIdIn(notificationRequestDTO.participantIds());
+        if (sender == null) {
+            throw new ApplicationException.UserNotFoundException(Messages.USER_NOT_FOUND_BY_EMAIL);
+        }
 
+        List<User> participants = userRepository.findByIdIn(request.participantIds());
         if (participants.isEmpty()) {
             throw new ApplicationException.ParticipantsListIsEmptyException(Messages.PARTICIPANTS_LIST_IS_EMPTY);
         }
 
         Date currentDate = new Date();
-        for (User participant : participants) {
-            Notification notification = new Notification(notificationRequestDTO.message(), currentDate, participant, sender.getName());
-            participant.getNotifications().add(notification);
-            userRepository.save(participant);
-        }
+        List<Notification> notifications = participants.stream()
+                .map(participant -> new Notification(
+                        request.message(), currentDate, participant, sender.getName()))
+                .toList();
 
+        notificationRepository.saveAll(notifications);
         return new ApiResponseDTO(Messages.NOTIFICATION_CREATED_SUCCESS_MSG);
     }
 }
