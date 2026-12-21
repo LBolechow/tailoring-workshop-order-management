@@ -43,7 +43,6 @@ Originally built as an engineering thesis project — a full-stack Spring Boot a
 - Direct messaging with employees
 
 **Employee role**
-- Order calendar — 30-day and daily view (own assignments only)
 - Order creation with automatic scheduling — the system finds the next available time slot and assigns an available employee
 - Order rescheduling to a new slot, same or different employee
 - Materials checklist per order
