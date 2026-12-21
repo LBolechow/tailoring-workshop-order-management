@@ -1,5 +1,6 @@
 package pl.lukbol.dyplom.configs;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -12,8 +13,12 @@ public class MailConfig {
 
     private static final String SMTP_HOST = "smtp.mailtrap.io";
     private static final int SMTP_PORT = 587;
-    private static final String SMTP_USERNAME = "0d63142c9e9d9d";
-    private static final String SMTP_PASSWORD = "32607c89b1ff56";
+
+    @Value("${spring.mail.username}")
+    private String smtpUsername;
+
+    @Value("${spring.mail.password}")
+    private String smtpPassword;
 
     private static final String PROP_PROTOCOL = "mail.transport.protocol";
     private static final String PROP_SMTP_AUTH = "mail.smtp.auth";
@@ -28,8 +33,8 @@ public class MailConfig {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
         mailSender.setHost(SMTP_HOST);
         mailSender.setPort(SMTP_PORT);
-        mailSender.setUsername(SMTP_USERNAME);
-        mailSender.setPassword(SMTP_PASSWORD);
+        mailSender.setUsername(smtpUsername);
+        mailSender.setPassword(smtpPassword);
 
         Properties props = mailSender.getJavaMailProperties();
         props.put(PROP_PROTOCOL, PROTOCOL_VALUE);
